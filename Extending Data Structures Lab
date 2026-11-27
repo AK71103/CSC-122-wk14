@@ -1,0 +1,219 @@
+//Extending Data Structures
+//11-24-26
+//Alexander W Kazantzis
+
+#include <iostream>
+#include <stdexcept>
+
+using namespace std;
+
+// Stack (LIFO)
+template <typename T>
+class Stack {
+private:
+    // Implementation details for the stack
+    struct Node {
+        T data;
+        Node* next;
+    };
+
+    Node* topNode;
+public:
+    Stack() { // constructor
+    topNode = nullptr;
+    }
+    bool empty() const {
+        return topNode == nullptr;
+    }
+
+    void push(const T& item) {
+        Node* newNode = new Node{item, topNode};
+        topNode = newNode;
+    }
+    
+    T pop(){
+        if (empty()) {
+            throw std::out_of_range("Stack is empty");
+        }
+        Node* nodeToDelete = topNode;
+        T item = nodeToDelete->data;
+        topNode = topNode->next;
+        delete nodeToDelete;
+        return item;
+    }
+    T top() const {
+        if (empty()) {
+            throw std::out_of_range("Stack is empty");
+        }
+        return topNode->data;
+    }
+    ~Stack() {
+        while (!empty()) {
+            pop();
+        }
+    }
+};
+
+//Queue (FIFO)
+template <typename T>
+class Queue {
+private:
+    // Implementation details for the queue
+    struct Node {
+        T data;
+        Node* next;
+    };
+
+    Node* frontNode;
+    Node* rearNode;
+public:
+    Queue() { // constructor
+        frontNode = nullptr;
+        rearNode = nullptr;
+    }
+    void enqueue(const T& item){
+        Node* newNode = new Node{item, nullptr};
+        if (rearNode) {
+            rearNode->next = newNode;
+        } else {
+            frontNode = newNode;
+        }
+        rearNode = newNode;
+    }
+    T dequeue(){
+        if (empty()) {
+            throw std::out_of_range("Queue is empty");
+        }
+        Node* nodeToDelete = frontNode;
+        T item = nodeToDelete->data;
+        frontNode = frontNode->next;
+        if (!frontNode) {
+            rearNode = nullptr;
+        }
+        delete nodeToDelete;
+        return item;
+    }
+    T front() const {
+        if (empty()) {
+            throw std::out_of_range("Queue is empty");
+        }
+        return frontNode->data;
+    }
+    bool empty() const{
+        return frontNode == nullptr;
+    }
+    ~Queue() {
+    while (!empty()) {
+        dequeue();
+    }
+    }
+};
+
+//Quack/Deque
+template <typename T>
+class Deque {
+private:
+    // Implementation details for the deque
+    struct Node {
+        T data;
+        Node* next;
+        Node* prev;
+    };
+
+    Node* frontNode;
+    Node* rearNode;
+public:
+    Deque() { // constructor
+        frontNode = nullptr;
+        rearNode = nullptr;
+    }
+    void push_front(const T& item){
+        Node* newNode = new Node{item, frontNode, nullptr};
+        if (frontNode) {
+            frontNode->prev = newNode;
+        } else {
+            rearNode = newNode;
+        }
+        frontNode = newNode;
+    }
+    void push_back(const T& item){
+        Node* newNode = new Node{item, nullptr, rearNode};
+        if (rearNode) {
+            rearNode->next = newNode;
+        } else {
+            frontNode = newNode;
+        }
+        rearNode = newNode;
+    }
+    T pop_front(){
+        if (empty()) {
+            throw std::out_of_range("Deque is empty");
+        }
+        Node* nodeToDelete = frontNode;
+        T item = nodeToDelete->data;
+        frontNode = frontNode->next;
+        if (frontNode) {
+            frontNode->prev = nullptr;
+        } else {
+            rearNode = nullptr;
+        }
+        delete nodeToDelete;
+        return item;
+    }
+    T pop_back(){
+        if (empty()) {
+            throw std::out_of_range("Deque is empty");
+        }
+        Node* nodeToDelete = rearNode;
+        T item = nodeToDelete->data;
+        rearNode = rearNode->prev;
+        if (rearNode) {
+            rearNode->next = nullptr;
+        } else {
+            frontNode = nullptr;
+        }
+        delete nodeToDelete;
+        return item;
+    }
+    T front() const{
+        if (empty()) {
+            throw std::out_of_range("Deque is empty");
+        }
+        return frontNode->data;
+    }
+    T back() const{
+        if (empty()) {
+            throw std::out_of_range("Deque is empty");
+        }
+        return rearNode->data;
+    }
+    bool empty() const{
+        return frontNode == nullptr;
+    }
+    ~Deque() {
+        while (!empty()) {
+            pop_front();
+        }
+    }
+};
+
+
+int main(){
+    Stack<int> myStack;
+    myStack.push(5);
+    myStack.push(10);
+    cout << myStack.top() << endl;
+    myStack.pop();
+    cout << myStack.top() << endl;
+    Queue<int> myQueue;
+    myQueue.enqueue(1);
+    myQueue.enqueue(2);
+    cout << myQueue.front() << endl;
+    myQueue.dequeue();
+    cout << myQueue.front() << endl;
+    Deque<int> myDeque;
+    myDeque.push_front(1);
+    myDeque.push_back(2);
+    cout << myDeque.front() << endl;
+    cout << myDeque.back() << endl;
+}
